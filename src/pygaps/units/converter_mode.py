@@ -403,6 +403,18 @@ def c_loading_material(
             unit_material=material_unit_from,
         )
 
+    # AIF can store a ratio without units. Use matching numerator and
+    # denominator units for the conversion only, so their scales cancel.
+    reference_units = {"mass": "g", "volume": "cm3", "molar": "mol"}
+    if loading_basis_from in fractional_bases and material_unit_from is None:
+        if loading_basis_to not in fractional_bases and (loading_unit_to is None or material_unit_to is None):
+            raise ParameterError("Must specify a loading unit and a material unit for a physical loading.")
+        _check_basis(material_basis_from, _MATERIAL_MODE, 'material')
+        material_unit_from = reference_units[material_basis_from]
+    if loading_basis_to in fractional_bases and material_unit_to is None:
+        _check_basis(material_basis_to, _MATERIAL_MODE, 'material')
+        material_unit_to = reference_units[material_basis_to]
+
     if loading_basis_from in fractional_bases:
         value = c_loading(
             value,

@@ -12,6 +12,7 @@ Changelog
   Floats are stored in Excel with 16 significant digits.
 * Minimum versions of dependencies are now declared and tested in CI.
 * Defer importing CoolProp until the first use of the thermodynamic backend.
+* Fix loading conversions for fraction and percent isotherms without a material unit.
 * Packaging modernised (PEP 639 license metadata, explicit package data),
   ``python -m pygaps.cli`` now works, CI and Read the Docs configuration updated.
 * Fixed various accumulating issues and bugs and deprecations.

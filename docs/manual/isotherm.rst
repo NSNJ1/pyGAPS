@@ -453,6 +453,14 @@ explicit pressure unit.
         material_unit='g',          # with a unit of g
     )
 
+An AIF file can give a mass percentage without specifying either unit.
+To read the uptake in mg/g, specify both units. For example, 10% by mass
+corresponds to 100 mg/g.
+
+.. code:: python
+
+    isotherm.loading_at(1, loading_basis='mass', loading_unit='mg', material_unit='g')
+
 .. caution::
 
     Interpolation can be dangerous. pyGAPS does not implicitly allow

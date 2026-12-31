@@ -466,9 +466,10 @@ class BaseIsotherm:
                 raise ParameterError("Must specify a loading unit if the input is in another basis.")
             loading_unit = self.loading_unit
         if material_unit is None:
-            if material != self.material_basis:
+            if material == self.material_basis:
+                material_unit = self.material_unit
+            elif basis not in ('fraction', 'percent'):
                 raise ParameterError("Must specify a material unit if the input is in another basis.")
-            material_unit = self.material_unit
         return c_loading_material(
             loading, loading_basis_from=basis, loading_unit_from=loading_unit,
             material_basis_from=material, material_unit_from=material_unit,

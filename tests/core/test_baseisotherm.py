@@ -72,6 +72,42 @@ class TestBaseIsotherm:
             [1, 2],
         )
 
+    @pytest.mark.parametrize('kind, basis, material_basis, loading, expected', [
+        ('point', 'percent', 'mass', 4, 40),
+        ('model', 'fraction', 'mass', 0.04, 40),
+        ('point', 'fraction', 'volume', 0.04, 10),
+        ('model', 'percent', 'molar', 4, 20),
+    ])
+    def test_dimensionless_loading_without_units(
+        self, fractional_conversion_parameters, kind, basis, material_basis, loading, expected,
+    ):
+        parameters = fractional_conversion_parameters
+        parameters['material'].molar_mass = 20
+        parameters.update(loading_basis=basis, loading_unit=None, material_basis=material_basis, material_unit=None)
+        cls = pygaps.PointIsotherm if kind == 'point' else pygaps.ModelIsotherm
+        options = {} if kind == 'point' else {'model': 'Henry'}
+        iso = cls(
+            pressure=[1, 2, 3], loading=[loading / 2, loading, loading * 1.5], branch='ads',
+            **options, **parameters,
+        )
+
+        units = dict(loading_basis='mass', loading_unit='g', material_basis='mass', material_unit='kg')
+        assert iso.loading_at(2, **units) == pytest.approx(expected)
+        assert iso.pressure_at(expected, **units) == pytest.approx(2)
+        assert iso.material_unit is None
+        assert iso.loading_unit is None
+
+    def test_physical_loading_requires_material_unit(self, fractional_conversion_parameters):
+        parameters = fractional_conversion_parameters
+        parameters.update(loading_basis='percent', loading_unit=None, material_unit=None)
+        iso = pygaps.PointIsotherm(pressure=[1, 2, 3], loading=[2, 4, 6], branch='ads', **parameters)
+        assert iso.loading_at(2, material_basis='volume') == pytest.approx(16)
+        assert iso.pressure_at(16, material_basis='volume') == pytest.approx(2)
+        with pytest.raises(pgEx.ParameterError, match='material unit'):
+            iso.convert_loading(basis_to='mass', unit_to='mg')
+        with pytest.raises(pgEx.ParameterError, match='loading unit'):
+            iso.loading_at(2, loading_basis='molar', material_unit='g')
+
     @pytest.mark.parametrize('kind', ['point', 'model'])
     @pytest.mark.parametrize('limits, expected, indexed', [
         ((None, 0), [0], False), ((0, 0), [0], False),
